@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoRent - Gestión de Flota</title>
+    <link rel="stylesheet" href="../static/css/estilos.css" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="contenedor">
+    <header>
+        <h1 th:text="${empresaNombre}">AutoRent España S.L.</h1>
+        <p>Panel de control y catálogo de vehículos disponibles</p>
+    </header>
+
+    <!-- Filtros redondeados estilo pills -->
+    <nav class="filtros-nav">
+        <a th:each="f : ${ {'todos', 'disponibles', 'alquilados', 'automaticos', 'economicos'} }"
+           th:href="@{/vehiculos(filtro=${f})}"
+           th:text="${#strings.capitalize(f)}"
+           th:classappend="${filtroActivo == f} ? 'activo' : ''"
+           class="filtro-btn">
+            Todos
+        </a>
+    </nav>
+
+    <!-- Tabla en tarjeta con bordes suaves -->
+    <div class="tabla-card">
+        <table class="tabla-vehiculos">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Vehículo</th>
+                <th>Matrícula</th>
+                <th>Plazas</th>
+                <th>Transmisión</th>
+                <th>Precio/Día</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${vehiculos}">
+                <td th:text="${v.id}" style="color: var(--text-muted); font-weight: 600;">1</td>
+                <td>
+                    <strong th:text="${v.marca + ' ' + v.modelo}">Toyota Yaris</strong>
+                </td>
+                <td th:text="${v.matricula}" style="font-family: monospace; font-size: 0.95rem;">1234-BBB</td>
+                <td th:text="${v.plazas}">5</td>
+                <td th:text="${v.transAutomatica} ? 'Automático' : 'Manual'">Manual</td>
+                <td>
+                    <strong th:text="${#numbers.formatDecimal(v.precioDia, 1, 2) + ' €'}">28.00 €</strong>
+                </td>
+                <td>
+                            <span class="badge"
+                                  th:classappend="${v.disponible} ? 'badge-disponible' : 'badge-alquilado'"
+                                  th:text="${v.disponible} ? 'Disponible' : 'Alquilado'">
+                                Disponible
+                            </span>
+                </td>
+                <td>
+                    <a class="btn-detalle" th:href="@{/vehiculos/{id}(id=${v.id})}">Ver ficha →</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
