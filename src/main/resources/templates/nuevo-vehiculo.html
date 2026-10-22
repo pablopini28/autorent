@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Añadir Vehículo - AutoRent</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}" href="/css/estilos.css">
+</head>
+<body>
+
+<div class="formulario-wrapper">
+    <header class="formulario-cabecera">
+        <h1 th:text="${empresaNombre} ?: 'AutoRent España S.L.'">AutoRent España S.L.</h1>
+        <p>Alta de nuevo vehículo en la flota</p>
+    </header>
+
+    <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+    <div class="formulario-card">
+        <form th:action="@{/vehiculos/nuevo}" th:object="${vehiculo}" method="post">
+
+            <div class="campo-bloque">
+                <label>Marca:</label>
+                <input type="text" th:field="*{marca}" placeholder="Ej. Toyota" required>
+            </div>
+
+            <div class="campo-bloque">
+                <label>Modelo:</label>
+                <input type="text" th:field="*{modelo}" placeholder="Ej. Yaris" required>
+            </div>
+
+            <div class="campo-bloque">
+                <label>Matrícula:</label>
+                <input type="text" th:field="*{matricula}" placeholder="Ej. 1234-BBB" required>
+            </div>
+
+            <div class="campo-bloque">
+                <label>Plazas:</label>
+                <input type="number" th:field="*{plazas}" min="1" max="9" placeholder="Ej. 5" required>
+            </div>
+
+            <div class="campo-bloque">
+                <label>Precio por día (€):</label>
+                <input type="number" step="0.01" th:field="*{precioDia}" placeholder="Ej. 28.50" required>
+            </div>
+
+            <div class="campo-bloque">
+                <label>Fecha de matriculación:</label>
+                <input type="date" th:field="*{fechaMatriculacion}" required>
+            </div>
+
+            <label class="campo-check">
+                <input type="checkbox" th:field="*{transAutomatica}"> Transmisión Automática
+            </label>
+
+            <label class="campo-check">
+                <input type="checkbox" th:field="*{disponible}"> Disponible para alquiler
+            </label>
+
+            <div class="acciones-grupo">
+                <button type="submit" class="btn-guardar">Guardar Vehículo</button>
+                <a th:href="@{/vehiculos}" class="btn-cancelar">Cancelar</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

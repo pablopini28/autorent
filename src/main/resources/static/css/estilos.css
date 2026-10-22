@@ -235,3 +235,129 @@ header p {
 .btn-volver:hover {
     background-color: #dbeafe;
 }
+
+
+/* ===================================================
+   FORMULARIO DE ALTA DE VEHÍCULO
+   =================================================== */
+
+.formulario-wrapper {
+    max-width: 520px;
+    margin: 2rem auto;
+}
+
+.formulario-cabecera {
+    text-align: center;
+    margin-bottom: 1.8rem;
+}
+
+.formulario-cabecera h1 {
+    font-size: 1.8rem;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+
+.formulario-cabecera p {
+    color: #64748b;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.formulario-card {
+    background-color: #ffffff;
+    padding: 2.2rem 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e2e8f0;
+}
+
+.campo-bloque {
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.campo-bloque label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.4rem;
+}
+
+.campo-bloque input[type="text"],
+.campo-bloque input[type="number"],
+.campo-bloque input[type="date"] {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo-bloque input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.campo-check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+    cursor: pointer;
+    font-size: 0.92rem;
+    color: #334155;
+}
+
+.campo-check input[type="checkbox"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.acciones-grupo {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-top: 1.8rem;
+}
+
+.btn-guardar {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 1.6rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-guardar:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-cancelar {
+    text-decoration: none;
+    color: #64748b;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.btn-cancelar:hover {
+    color: #0f172a;
+}
+
+
+
+
+
+
+

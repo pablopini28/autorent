@@ -97,7 +97,22 @@ public VehiculoService(@Value("${autorent.descuento-semanal}")int descuentoSeman
         double factorDescuento = (100.0 - this.descuentoSemanal) / 100.0;
         return Math.round((totalSinDescuento * factorDescuento) * 100.0) / 100.0;
     }
+
+
+    public synchronized Vehiculo anadir(Vehiculo nuevo) {
+        long siguienteId = vehiculos.stream()
+                .mapToLong(Vehiculo::getId)
+                .max()
+                .orElse(0) + 1;
+        nuevo.setId(siguienteId);
+        calcularPrecioSemanal(nuevo);
+        vehiculos.add(nuevo);
+        log.info("Nuevo vehiculo añadido: {}", nuevo);
+        return nuevo;
     }
+
+
+}
 
 
 

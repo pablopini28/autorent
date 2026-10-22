@@ -24,7 +24,17 @@
         </a>
     </nav>
 
+
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: flex-end;">
+        <a th:href="@{/vehiculos/nuevo}"
+           class="filtro-btn activo"
+           style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; font-weight: 600;">
+            ➕ Añadir Vehículo
+        </a>
+    </div>
+
     <!-- Tabla en tarjeta con bordes suaves -->
+    <div th:if="${mensaje}" style="background:#dcfce7; color:#15803d; padding:1rem; border-radius:8px; margin-bottom:1rem;" th:text="${mensaje}"></div>
     <div class="tabla-card">
         <table class="tabla-vehiculos">
             <thead>
