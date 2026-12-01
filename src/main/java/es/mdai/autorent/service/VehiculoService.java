@@ -19,21 +19,15 @@ public class VehiculoService {
     private final List<Vehiculo> vehiculos = new CopyOnWriteArrayList<>();
     private final AtomicLong contadorId = new AtomicLong(1);
 
-    //R5.2
-    private final int descuentoSemanal;
-    private final double fianza;
-    private final String nombreEmpresa;
+    private final double precioEconomico;
 
 
-public VehiculoService(@Value("${autorent.descuento-semanal}")int descuentoSemanal, @Value("${autorent.fianza}")double fianza,
-                       @Value("${autorent.empresa-nombre}") String nombreEmpresa){
-    this.descuentoSemanal=descuentoSemanal;
-    this.fianza=fianza;
-    this.nombreEmpresa=nombreEmpresa;
+public VehiculoService(@Value("${autorent.precio-economico:50}") double precioEconomico){
+
+    this.precioEconomico=precioEconomico;
     inicializarDatos();
-
-    log.info("VehiculoService iniciado para '{}' con fianza de {}€ y descuento semanal del {}%",
-            nombreEmpresa, fianza, descuentoSemanal);
+    log.info("VehiculoService iniciado con {} vehículos y límite económico de {}€",
+            vehiculos.size(), precioEconomico);
 }
 
 
@@ -54,6 +48,11 @@ public VehiculoService(@Value("${autorent.descuento-semanal}")int descuentoSeman
         }
         vehiculos.add(v);
         return v;
+    }
+
+
+    public List<Vehiculo> buscarEconomicos() {
+        return buscarMenorPrecio(precioEconomico);
     }
 
     //Este metodo representa si el usuario ha decidido aplicar un filtro o no
@@ -89,29 +88,6 @@ public VehiculoService(@Value("${autorent.descuento-semanal}")int descuentoSeman
                 .filter(v->Boolean.TRUE.equals(v.isDisponible())&&v.getPrecioDia()<=maxPrecio)
                         .toList();
     }
-
-    //5.3
-    //*100 y /100 para los decimales
-    public double calcularPrecioSemanal(Vehiculo v) {
-        double totalSinDescuento = v.getPrecioDia() * 7;
-        double factorDescuento = (100.0 - this.descuentoSemanal) / 100.0;
-        return Math.round((totalSinDescuento * factorDescuento) * 100.0) / 100.0;
-    }
-
-
-    public synchronized Vehiculo anadir(Vehiculo nuevo) {
-        long siguienteId = vehiculos.stream()
-                .mapToLong(Vehiculo::getId)
-                .max()
-                .orElse(0) + 1;
-        nuevo.setId(siguienteId);
-        calcularPrecioSemanal(nuevo);
-        vehiculos.add(nuevo);
-        log.info("Nuevo vehiculo añadido: {}", nuevo);
-        return nuevo;
-    }
-
-
 }
 
 

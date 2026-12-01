@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoRent - Inicio</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+<div class="contenedor">
+    <header>
+        <h1>AutoRent</h1>
+        <p>Alquiler de vehículos · MDAI · Entrega 1</p>
+    </header>
+
+    <h2>Vistas web</h2>
+    <nav class="filtros-nav">
+        <a class="filtro-btn" href="/vehiculos">Listado</a>
+        <a class="filtro-btn" href="/vehiculos?filtro=disponibles">Solo disponibles</a>
+        <a class="filtro-btn" href="/vehiculos?filtro=economicos">Económicos</a>
+        <a class="filtro-btn" href="/vehiculos/1">Ficha del vehículo 1</a>
+        <a class="filtro-btn" href="/vehiculos/9999">Ficha inexistente (404)</a>
+        <a class="filtro-btn" href="/vehiculos/nuevo">Añadir vehículo</a>
+    </nav>
+
+    <h2>API REST</h2>
+    <nav class="filtros-nav">
+        <a class="filtro-btn" href="/api/vehiculos">Todos</a>
+        <a class="filtro-btn" href="/api/vehiculos?disponible=true">Disponibles</a>
+        <a class="filtro-btn" href="/api/vehiculos/1">Detalle (id 1)</a>
+        <a class="filtro-btn" href="/api/vehiculos/9999">Inexistente (404)</a>
+        <a class="filtro-btn" href="/api/vehiculos/abc">Id inválido (400)</a>
+        <a class="filtro-btn" href="/api/vehiculos/transmision">Automáticos</a>
+        <a class="filtro-btn" href="/api/vehiculos/economico">Económicos</a>
+    </nav>
+</div>
+</body>
+</html>

@@ -18,21 +18,15 @@ import java.util.Optional;
 public class VehiculoWebController {
     private final VehiculoService vehiculoService;
     private final String nombreEmpresa;
-    private final int descSemanal;
     private final double fianza;
 
 
-    public VehiculoWebController(VehiculoService vehiculoService, @Value("${autorent.descuento-semanal}")int descuentoSemanal, @Value("${autorent.fianza}")double fianza,
+    public VehiculoWebController(VehiculoService vehiculoService, @Value("${autorent.fianza}")double fianza,
                                  @Value("${autorent.empresa-nombre}") String nombreEmpresa){
         this.vehiculoService=vehiculoService;
         this.nombreEmpresa=nombreEmpresa;
-        this.descSemanal=descuentoSemanal;
         this.fianza=fianza;
 
-    }
-    @GetMapping("/")
-    public String redireccionarInicio() {
-        return "redirect:/vehiculos";
     }
 
 
@@ -48,7 +42,7 @@ public class VehiculoWebController {
         }else if("automaticos".equalsIgnoreCase(filtro)){
             vehiculos=vehiculoService.buscarPorTransmision(true);
         }else if("economicos".equalsIgnoreCase(filtro)){
-            vehiculos=vehiculoService.buscarMenorPrecio(50.0);
+            vehiculos=vehiculoService.buscarEconomicos();
         }else{
             vehiculos=vehiculoService.listar(Optional.empty());
             filtro="todos";
@@ -69,14 +63,15 @@ public class VehiculoWebController {
         Vehiculo v=vehiculoService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehículo no encontrado con id: " + id));
 
-        model.addAttribute(v);
+        model.addAttribute("fianza", fianza);
+        model.addAttribute("vehiculo", v);
         return "detalle";
     }
 
     @GetMapping("/vehiculos/nuevo")
     public String formularioNuevo(Model model) {
         model.addAttribute("vehiculo", new Vehiculo());
-        model.addAttribute("nombreTienda", nombreEmpresa);
+        model.addAttribute("empresaNombre", nombreEmpresa);
         return "nuevo-vehiculo";//templates/nuevo-vehiculo.html
     }
 
@@ -84,14 +79,14 @@ public class VehiculoWebController {
     public String guardarNuevo(@ModelAttribute Vehiculo vehiculo, RedirectAttributes
             redirectAttributes, Model model) {
 
-        if(vehiculo.getPrecioDia()<0){
-            model.addAttribute("error", "El precio no puede ser negativo.");
-            model.addAttribute("nombreEmpresa", nombreEmpresa);
+        if(vehiculo.getPrecioDia()==null || vehiculo.getPrecioDia()<0){
+            model.addAttribute("error", "El precio es obligatorio y no puede ser negativo.");
+            model.addAttribute("empresaNombre", nombreEmpresa);
 
-            return "nuevo-juego";
+            return "nuevo-vehiculo";
         }
 
-        Vehiculo guardado = vehiculoService.anadir(vehiculo);
+        Vehiculo guardado = vehiculoService.guardar(vehiculo);
         redirectAttributes.addFlashAttribute("mensaje",
                 "¡" + guardado.getModelo() + " se ha añadido al catálogo con el id " + guardado.getId() +
                         "!");

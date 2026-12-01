@@ -51,6 +51,11 @@
             </div>
 
             <div class="fila-detalle">
+                <span class="label">Fianza</span>
+                <span class="valor" th:text="${#numbers.formatDecimal(fianza, 1, 2) + ' €'}">200.00 €</span>
+            </div>
+
+            <div class="fila-detalle">
                 <span class="label">Fecha Matriculación</span>
                 <span class="valor" th:text="${vehiculo.fechaMatriculacion}">2023-01-15</span>
             </div>

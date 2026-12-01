@@ -75,6 +75,9 @@
             </tbody>
         </table>
     </div>
+    <div class="mensaje-vacio" th:if="${#lists.isEmpty(vehiculos)}">
+        No hay vehículos que cumplan este filtro.
+    </div>
 </div>
 
 </body>

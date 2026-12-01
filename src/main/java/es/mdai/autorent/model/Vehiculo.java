@@ -12,6 +12,7 @@ public class Vehiculo {
     private boolean disponible;
     private boolean transAutomatica;
     private LocalDate fechaMatriculacion;
+    private static final double DESCUENTO_SEMANAL = 0.15;
 
 
     public Vehiculo(){
@@ -40,7 +41,7 @@ public class Vehiculo {
         if (this.precioDia == null) {
             return 0.0;
         }
-        return Math.round((this.precioDia * 7 * 0.85) * 100.0) / 100.0;
+        return Math.round((this.precioDia * 7 * (1 - DESCUENTO_SEMANAL)) * 100.0) / 100.0;
     }
 
     /**
