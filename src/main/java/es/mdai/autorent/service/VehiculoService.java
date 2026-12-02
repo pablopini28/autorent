@@ -1,18 +1,17 @@
 package es.mdai.autorent.service;
 
-import java.time.LocalDate;
+import es.mdai.autorent.dto.VehiculoResumen;
+import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.repository.VehiculoRepository;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import java.util.concurrent.atomic.AtomicLong;
+
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Optional;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Service
 public class VehiculoService {
@@ -31,14 +30,10 @@ public class VehiculoService {
 
 
     public List<Vehiculo> listar(Optional<Boolean> disponible) {
-        List<Vehiculo> todos = vehiculoRepository.findAll(Sort.by("id"));
-        // De momento filtramos en Java; el nivel 3 lo pasa a la base de datos.
         if (disponible.isPresent()) {
-            return todos.stream()
-                    .filter(v -> v.isDisponible() == disponible.get())
-                    .toList();
+            return vehiculoRepository.findByDisponibleOrderByIdAsc(disponible.get());
         }
-        return todos;
+        return vehiculoRepository.findAll(Sort.by("id"));
     }
 
 
@@ -48,16 +43,12 @@ public class VehiculoService {
 
     //Filtrar por coche automatico
     public List<Vehiculo> buscarPorTransmision(boolean automatica) {
-        return vehiculoRepository.findAll().stream()
-                .filter(v -> v.isTransAutomatica() == automatica)
-                .toList();
+        return vehiculoRepository.findByTransAutomatica(automatica);
     }
 
     //Vehiculos disponibles por debajo de un precio
     public List<Vehiculo> buscarMenorPrecio(Double maxPrecio) {
-        return vehiculoRepository.findAll().stream()
-                .filter(v -> v.isDisponible() && v.getPrecioDia() <= maxPrecio)
-                .toList();
+        return vehiculoRepository.findByDisponibleTrueAndPrecioDiaLessThanEqual(maxPrecio);
     }
 
 
@@ -69,6 +60,28 @@ public class VehiculoService {
         Vehiculo guardado = vehiculoRepository.save(vehiculo);
         log.info("Nuevo vehículo guardado: id={}, modelo={}", guardado.getId(), guardado.getModelo());
         return guardado;
+    }
+
+    public List<Vehiculo> buscarPorModelo(String texto) {
+        return vehiculoRepository.findByModeloContainingIgnoreCase(texto);
+    }
+
+    public List<Vehiculo> buscarPorRangoPrecio(double min, double max) {
+        return vehiculoRepository.findByPrecioDiaBetweenOrderByPrecioDiaAsc(min, max);
+    }
+
+    public List<Vehiculo> buscarPorPlazasYCombustible(int plazas, Combustible combustible) {
+        return vehiculoRepository.findByPlazasGreaterThanEqualAndCombustible(plazas, combustible);
+    }
+
+
+    public List<Vehiculo> buscarDisponiblesPorCombustibleYPrecio(Combustible combustible, double precioMax) {
+        return vehiculoRepository.buscarDisponiblesPorCombustibleYPrecio(combustible, precioMax);
+    }
+
+
+    public List<VehiculoResumen> listarResumenDisponibles() {
+        return vehiculoRepository.findByDisponibleTrueOrderByPrecioDiaAsc();
     }
 
 }
