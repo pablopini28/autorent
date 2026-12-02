@@ -48,6 +48,15 @@
                 <input type="date" th:field="*{fechaMatriculacion}" required>
             </div>
 
+            <label for="combustible">Combustible</label>
+            <select id="combustible" name="combustible" required>
+                <option value="">-- Selecciona --</option>
+                <option th:each="c : ${combustibles}"
+                        th:value="${c}"
+                        th:text="${c}"
+                        th:selected="${vehiculo != null and vehiculo.combustible == c}">GASOLINA</option>
+            </select>
+
             <label class="campo-check">
                 <input type="checkbox" th:field="*{transAutomatica}"> Transmisión Automática
             </label>

@@ -2,8 +2,10 @@ package es.mdai.autorent.service;
 
 import java.time.LocalDate;
 import es.mdai.autorent.model.Vehiculo;
+import es.mdai.autorent.repository.VehiculoRepository;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.List;
@@ -14,40 +16,48 @@ import org.slf4j.LoggerFactory;
 
 @Service
 public class VehiculoService {
+
     private static final Logger log = LoggerFactory.getLogger(VehiculoService.class);
-
-    private final List<Vehiculo> vehiculos = new CopyOnWriteArrayList<>();
-    private final AtomicLong contadorId = new AtomicLong(1);
-
+    private final VehiculoRepository vehiculoRepository;
     private final double precioEconomico;
 
 
-public VehiculoService(@Value("${autorent.precio-economico:50}") double precioEconomico){
-
-    this.precioEconomico=precioEconomico;
-    inicializarDatos();
-    log.info("VehiculoService iniciado con {} vehículos y límite económico de {}€",
-            vehiculos.size(), precioEconomico);
-}
-
-
-    private void inicializarDatos(){
-            guardar(new Vehiculo(null, "Toyota", "Yaris", "1234-BBB", 28.0, 5, true, false, LocalDate.of(2023, 3, 15)));
-            guardar(new Vehiculo(null, "Seat", "Ibiza", "5678-CCC", 32.0, 5, true, false, LocalDate.of(2022, 7, 20)));
-            guardar(new Vehiculo(null, "Volkswagen", "Golf", "9012-DDD", 45.0, 5, false, true, LocalDate.of(2023, 11, 5)));
-            guardar(new Vehiculo(null, "Renault", "Clio", "3456-FFF", 25.0, 5, true, false, LocalDate.of(2021, 5, 10)));
-            guardar(new Vehiculo(null, "Tesla", "Model 3", "7890-GGG", 85.0, 5, true, true, LocalDate.of(2024, 1, 18)));
-            guardar(new Vehiculo(null, "Peugeot", "3008", "2345-HHH", 55.0, 5, false, true, LocalDate.of(2022, 9, 30)));
-            guardar(new Vehiculo(null, "Fiat", "500", "6789-JJJ", 22.0, 4, true, false, LocalDate.of(2021, 12, 12)));
-            guardar(new Vehiculo(null, "Mercedes-Benz", "Clase A", "0123-KKK", 70.0, 5, true, true, LocalDate.of(2023, 8, 22)));
+    public VehiculoService(VehiculoRepository vehiculoRepository,
+                           @Value("${autorent.precio-economico:50}") double precioEconomico) {
+        this.vehiculoRepository = vehiculoRepository;
+        this.precioEconomico = precioEconomico;
+        log.info("VehiculoService iniciado con límite económico de {}€", precioEconomico);
     }
 
-    public Vehiculo guardar(Vehiculo v){
-        if(v.getId()==null){
-            v.setId(contadorId.getAndIncrement());
+
+    public List<Vehiculo> listar(Optional<Boolean> disponible) {
+        List<Vehiculo> todos = vehiculoRepository.findAll(Sort.by("id"));
+        // De momento filtramos en Java; el nivel 3 lo pasa a la base de datos.
+        if (disponible.isPresent()) {
+            return todos.stream()
+                    .filter(v -> v.isDisponible() == disponible.get())
+                    .toList();
         }
-        vehiculos.add(v);
-        return v;
+        return todos;
+    }
+
+
+    public Optional<Vehiculo>buscarPorId(Long id){
+        return vehiculoRepository.findById(id);
+    }
+
+    //Filtrar por coche automatico
+    public List<Vehiculo> buscarPorTransmision(boolean automatica) {
+        return vehiculoRepository.findAll().stream()
+                .filter(v -> v.isTransAutomatica() == automatica)
+                .toList();
+    }
+
+    //Vehiculos disponibles por debajo de un precio
+    public List<Vehiculo> buscarMenorPrecio(Double maxPrecio) {
+        return vehiculoRepository.findAll().stream()
+                .filter(v -> v.isDisponible() && v.getPrecioDia() <= maxPrecio)
+                .toList();
     }
 
 
@@ -55,39 +65,12 @@ public VehiculoService(@Value("${autorent.precio-economico:50}") double precioEc
         return buscarMenorPrecio(precioEconomico);
     }
 
-    //Este metodo representa si el usuario ha decidido aplicar un filtro o no
-    //Si el uuario no pasa ningun filtro: /api/vehiculos, entra en el else devuelve la lista completa
-    //Si el usuario si pasa un filtro api/vehiculos?disponible=true, que entra dentro del if
-
-    public List<Vehiculo> listar(Optional<Boolean> disponible) {
-        if (disponible.isPresent()) {
-            return vehiculos.stream()
-                    .filter(v -> v.isDisponible()==disponible.get())
-                    .toList();
-        }
-        return List.copyOf(vehiculos);
+    public Vehiculo guardar(Vehiculo vehiculo) {
+        Vehiculo guardado = vehiculoRepository.save(vehiculo);
+        log.info("Nuevo vehículo guardado: id={}, modelo={}", guardado.getId(), guardado.getModelo());
+        return guardado;
     }
 
-
-    public Optional<Vehiculo>buscarPorId(Long id){
-        return vehiculos.stream()
-                .filter(v->v.getId().equals(id))
-                .findFirst();
-    }
-
-    //Filtrar por coche automatico
-    public List<Vehiculo> buscarPorTransmision(boolean automatica){
-        return vehiculos.stream()
-                .filter(v->v.isTransAutomatica()==automatica)
-                .toList();
-    }
-
-    //Vehiculos disponibles por debajo de un precio
-    public List<Vehiculo>buscarMenorPrecio(Double maxPrecio){
-        return vehiculos.stream()
-                .filter(v->Boolean.TRUE.equals(v.isDisponible())&&v.getPrecioDia()<=maxPrecio)
-                        .toList();
-    }
 }
 
 

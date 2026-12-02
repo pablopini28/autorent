@@ -1,6 +1,7 @@
 package es.mdai.autorent.controller;
 
 
+import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.service.VehiculoService;
 import org.springframework.beans.factory.annotation.Value;
@@ -71,6 +72,7 @@ public class VehiculoWebController {
     @GetMapping("/vehiculos/nuevo")
     public String formularioNuevo(Model model) {
         model.addAttribute("vehiculo", new Vehiculo());
+        model.addAttribute("combustibles", Combustible.values());
         model.addAttribute("empresaNombre", nombreEmpresa);
         return "nuevo-vehiculo";//templates/nuevo-vehiculo.html
     }
@@ -85,6 +87,15 @@ public class VehiculoWebController {
 
             return "nuevo-vehiculo";
         }
+
+        if(vehiculo.getCombustible()==null){
+            model.addAttribute("error", "El combustible es obligatorio.");
+            model.addAttribute("empresaNombre", nombreEmpresa);
+
+            return "nuevo-vehiculo";
+        }
+
+
 
         Vehiculo guardado = vehiculoService.guardar(vehiculo);
         redirectAttributes.addFlashAttribute("mensaje",

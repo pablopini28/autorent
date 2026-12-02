@@ -43,16 +43,16 @@ public class Vehiculo {
     }
 
 
-    public Vehiculo(Long id, String marca, String modelo, String matricula, Double precioDia, Integer plazas, boolean deisponible, boolean transAutomatica, LocalDate fechaMatriculacion) {
-        this.id = id;
+    public Vehiculo(String marca, String modelo, String matricula, double precioDia, int plazas, boolean disponible, boolean transAutomatica, LocalDate fechaMatriculacion, Combustible combustible) {
         this.marca = marca;
         this.modelo = modelo;
         this.matricula = matricula;
         this.precioDia = precioDia;
         this.plazas = plazas;
-        this.disponible = deisponible;
+        this.disponible = disponible;
         this.transAutomatica = transAutomatica;
         this.fechaMatriculacion = fechaMatriculacion;
+        this.combustible=combustible;
     }
 
 
@@ -118,8 +118,8 @@ public class Vehiculo {
         return disponible;
     }
 
-    public void setDisponible(boolean deisponible) {
-        this.disponible = deisponible;
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
     }
 
     public boolean isTransAutomatica() {
