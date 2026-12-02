@@ -1,17 +1,40 @@
 package es.mdai.autorent.model;
 
 import java.time.LocalDate;
+import jakarta.persistence.*;
 
+
+@Entity
+@Table(name= "vehiculos")
 public class Vehiculo {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String marca;
+
+    @Column(nullable = false, length = 50)
     private String modelo;
+
+    @Column(nullable = false, unique = true, length = 10)
     private String matricula;
-    private Double precioDia;
-    private Integer plazas;
+
+    @Column(nullable = false)
+    private double precioDia;
+
+    private int plazas;
+
     private boolean disponible;
+
     private boolean transAutomatica;
+
     private LocalDate fechaMatriculacion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Combustible combustible;
+
     private static final double DESCUENTO_SEMANAL = 0.15;
 
 
@@ -38,9 +61,6 @@ public class Vehiculo {
      * Jackson lo expone automaticamente en el JSON mediante este getter.
      */
     public Double getPrecioSemanal() {
-        if (this.precioDia == null) {
-            return 0.0;
-        }
         return Math.round((this.precioDia * 7 * (1 - DESCUENTO_SEMANAL)) * 100.0) / 100.0;
     }
 
@@ -48,7 +68,7 @@ public class Vehiculo {
      * Indica si el vehiculo es apto para familias segun sus plazas.
      */
     public Boolean isVehiculoFamiliar() {
-        return this.plazas != null && this.plazas >= 5;
+        return this.plazas >= 5;
     }
 
 
@@ -85,21 +105,14 @@ public class Vehiculo {
         this.matricula = matricula;
     }
 
-    public Double getPrecioDia() {
-        return precioDia;
-    }
 
-    public void setPrecioDia(Double precioDia) {
-        this.precioDia = precioDia;
-    }
+    public double getPrecioDia() { return precioDia; }
 
-    public Integer getPlazas() {
-        return plazas;
-    }
+    public void setPrecioDia(double precioDia) { this.precioDia = precioDia; }
 
-    public void setPlazas(Integer plazas) {
-        this.plazas = plazas;
-    }
+    public int getPlazas() { return plazas; }
+
+    public void setPlazas(int plazas) { this.plazas = plazas; }
 
     public boolean isDisponible() {
         return disponible;
@@ -123,5 +136,13 @@ public class Vehiculo {
 
     public void setFechaMatriculacion(LocalDate fechaMatriculacion) {
         this.fechaMatriculacion = fechaMatriculacion;
+    }
+
+    public Combustible getCombustible() {
+        return combustible;
+    }
+
+    public void setCombustible(Combustible combustible) {
+        this.combustible = combustible;
     }
 }

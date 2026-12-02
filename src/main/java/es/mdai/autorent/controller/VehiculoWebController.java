@@ -79,7 +79,7 @@ public class VehiculoWebController {
     public String guardarNuevo(@ModelAttribute Vehiculo vehiculo, RedirectAttributes
             redirectAttributes, Model model) {
 
-        if(vehiculo.getPrecioDia()==null || vehiculo.getPrecioDia()<0){
+        if(vehiculo.getPrecioDia()<0){
             model.addAttribute("error", "El precio es obligatorio y no puede ser negativo.");
             model.addAttribute("empresaNombre", nombreEmpresa);
 
