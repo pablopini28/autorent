@@ -4,30 +4,59 @@ package es.mdai.autorent.repository;
 import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface VehiculoRepository extends JpaRepository <Vehiculo, Long> {
 
+    @Override
+    @EntityGraph(attributePaths = "marca")
+    List<Vehiculo> findAll(Sort sort);
+
+    @Override
+    @EntityGraph(attributePaths = "marca")
+    Optional<Vehiculo> findById(Long id);
+
+    @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByDisponibleOrderByIdAsc(boolean disponible);
 
+    @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByTransAutomatica(boolean transAutomatica);
 
+    @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByDisponibleTrueAndPrecioDiaLessThanEqual(double precioMax);
 
+    @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByModeloContainingIgnoreCase(String texto);
 
+    @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByPrecioDiaBetweenOrderByPrecioDiaAsc(double min, double max);
 
+    @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByPlazasGreaterThanEqualAndCombustible(int plazas, Combustible combustible);
 
     List<VehiculoResumen> findByDisponibleTrueOrderByPrecioDiaAsc();
 
+    @EntityGraph(attributePaths = "marca")
+    List<Vehiculo> findByMarcaNombreIgnoreCase(String nombre);
+
     @Query("""
        select v from Vehiculo v
+       join fetch v.marca m
+       where m.id = :marcaId
+       order by v.id
+       """)
+    List<Vehiculo> buscarPorMarcaId(@Param("marcaId") Long marcaId);
+
+    @Query("""
+       select v from Vehiculo v
+       join fetch v.marca m
        where v.disponible = true
          and v.combustible = :combustible
          and v.precioDia <= :precioMax

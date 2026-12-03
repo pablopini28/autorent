@@ -17,8 +17,21 @@ public class Marca {
     private Integer anioFundacion;
 
 
-    public Marca() {
+    public Long getId() {
+        return id;
     }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Marca(String nombre, String paisOrigen, Integer anioFundacion) {
+        this.nombre=nombre;
+        this.anioFundacion=anioFundacion;
+        this.paisOrigen=paisOrigen;
+    }
+
+    public Marca(){}
 
     public String getNombre() {
         return nombre;

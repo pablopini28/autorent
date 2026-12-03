@@ -84,6 +84,10 @@ public class VehiculoService {
         return vehiculoRepository.findByDisponibleTrueOrderByPrecioDiaAsc();
     }
 
+    public List<Vehiculo> buscarPorMarca(String nombre) {
+        return vehiculoRepository.findByMarcaNombreIgnoreCase(nombre);
+    }
+
 }
 
 

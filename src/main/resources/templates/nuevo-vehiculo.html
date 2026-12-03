@@ -18,10 +18,14 @@
     <div class="formulario-card">
         <form th:action="@{/vehiculos/nuevo}" th:object="${vehiculo}" method="post">
 
-            <div class="campo-bloque">
-                <label>Marca:</label>
-                <input type="text" th:field="*{marca}" placeholder="Ej. Toyota" required>
-            </div>
+            <label for="marcaId">Marca</label>
+            <select id="marcaId" name="marcaId" required>
+                <option value="">-- Selecciona --</option>
+                <option th:each="m : ${marcas}"
+                        th:value="${m.id}"
+                        th:text="${m.nombre}"
+                        th:selected="${marcaId != null and marcaId == m.id}">Toyota</option>
+            </select>
 
             <div class="campo-bloque">
                 <label>Modelo:</label>

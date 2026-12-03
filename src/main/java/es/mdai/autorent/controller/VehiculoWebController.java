@@ -2,7 +2,9 @@ package es.mdai.autorent.controller;
 
 
 import es.mdai.autorent.model.Combustible;
+import es.mdai.autorent.model.Marca;
 import es.mdai.autorent.model.Vehiculo;
+import es.mdai.autorent.service.MarcaService;
 import es.mdai.autorent.service.VehiculoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -20,41 +22,15 @@ public class VehiculoWebController {
     private final VehiculoService vehiculoService;
     private final String nombreEmpresa;
     private final double fianza;
+    private final MarcaService marcaService;
 
 
-    public VehiculoWebController(VehiculoService vehiculoService, @Value("${autorent.fianza}")double fianza,
+    public VehiculoWebController(VehiculoService vehiculoService, MarcaService marcaService, @Value("${autorent.fianza}")double fianza,
                                  @Value("${autorent.empresa-nombre}") String nombreEmpresa){
         this.vehiculoService=vehiculoService;
+        this.marcaService=marcaService;
         this.nombreEmpresa=nombreEmpresa;
         this.fianza=fianza;
-
-    }
-
-
-    //R6.2
-    @GetMapping("/vehiculos")
-    public String listar(@RequestParam (required = false)String filtro, Model model){
-        List<Vehiculo> vehiculos;
-
-        if("disponibles".equalsIgnoreCase(filtro)){
-            vehiculos=vehiculoService.listar(Optional.of(true));
-        } else if("alquilados".equalsIgnoreCase(filtro)) {
-            vehiculos=vehiculoService.listar(Optional.of(false));
-        }else if("automaticos".equalsIgnoreCase(filtro)){
-            vehiculos=vehiculoService.buscarPorTransmision(true);
-        }else if("economicos".equalsIgnoreCase(filtro)){
-            vehiculos=vehiculoService.buscarEconomicos();
-        }else{
-            vehiculos=vehiculoService.listar(Optional.empty());
-            filtro="todos";
-        }
-
-        model.addAttribute("empresaNombre",nombreEmpresa);
-        model.addAttribute("filtroActivo", filtro);
-        model.addAttribute("vehiculos", vehiculos);
-
-
-    return "listado";
     }
 
 
@@ -74,12 +50,31 @@ public class VehiculoWebController {
         model.addAttribute("vehiculo", new Vehiculo());
         model.addAttribute("combustibles", Combustible.values());
         model.addAttribute("empresaNombre", nombreEmpresa);
+        model.addAttribute("marcas", marcaService.listar());
         return "nuevo-vehiculo";//templates/nuevo-vehiculo.html
     }
 
+
+    private void cargarOpcionesFormulario(Model model, Long marcaId) {
+        model.addAttribute("marcas", marcaService.listar());
+        model.addAttribute("combustibles", Combustible.values());
+        model.addAttribute("marcaId", marcaId);
+        model.addAttribute("empresaNombre", nombreEmpresa);
+    }
+
+
     @PostMapping("/vehiculos/nuevo")
-    public String guardarNuevo(@ModelAttribute Vehiculo vehiculo, RedirectAttributes
+    public String guardarNuevo(@ModelAttribute Vehiculo vehiculo,  @RequestParam(required = false) Long marcaId, RedirectAttributes
             redirectAttributes, Model model) {
+
+        Marca marca = (marcaId == null) ? null : marcaService.buscarPorId(marcaId).orElse(null);
+        if (marca == null) {
+            model.addAttribute("error", "Debes seleccionar una marca válida");
+            cargarOpcionesFormulario(model, marcaId);
+            return "nuevo-vehiculo";
+        }
+        vehiculo.setMarca(marca);
+
 
         if(vehiculo.getPrecioDia()<0){
             model.addAttribute("error", "El precio es obligatorio y no puede ser negativo.");
@@ -104,6 +99,35 @@ public class VehiculoWebController {
         return "redirect:/vehiculos";
     }
 
+    @GetMapping("/vehiculos")
+    public String listar(@RequestParam(defaultValue = "todos") String filtro,
+                         @RequestParam(required = false) String marca,
+                         Model model) {
+        List<Vehiculo> vehiculos;
+        if (marca != null && !marca.isBlank()) {
+            vehiculos = vehiculoService.buscarPorMarca(marca);
+        } else {
+            if ("disponibles".equalsIgnoreCase(filtro)) {
+                vehiculos = vehiculoService.listar(Optional.of(true));
+            } else if ("alquilados".equalsIgnoreCase(filtro)) {
+                vehiculos = vehiculoService.listar(Optional.of(false));
+            } else if ("automaticos".equalsIgnoreCase(filtro)) {
+                vehiculos = vehiculoService.buscarPorTransmision(true);
+            } else if ("economicos".equalsIgnoreCase(filtro)) {
+                vehiculos = vehiculoService.buscarEconomicos();
+            } else {
+                vehiculos = vehiculoService.listar(Optional.empty());
+                filtro = "todos";
+            }
+        }
+
+        model.addAttribute("vehiculos", vehiculos);
+        model.addAttribute("filtro", filtro);
+        model.addAttribute("marcaActiva", marca);
+        model.addAttribute("marcas", marcaService.listar());
+        model.addAttribute("empresaNombre", nombreEmpresa);
+        return "listado";
+    }
 
 
 

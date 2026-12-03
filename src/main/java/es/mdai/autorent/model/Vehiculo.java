@@ -12,7 +12,9 @@ public class Vehiculo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String marca;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "marca_id", nullable = false)
+    private Marca marca;
 
     @Column(nullable = false, length = 50)
     private String modelo;
@@ -43,7 +45,7 @@ public class Vehiculo {
     }
 
 
-    public Vehiculo(String marca, String modelo, String matricula, double precioDia, int plazas, boolean disponible, boolean transAutomatica, LocalDate fechaMatriculacion, Combustible combustible) {
+    public Vehiculo(Marca marca, String modelo, String matricula, double precioDia, int plazas, boolean disponible, boolean transAutomatica, LocalDate fechaMatriculacion, Combustible combustible) {
         this.marca = marca;
         this.modelo = modelo;
         this.matricula = matricula;
@@ -81,13 +83,6 @@ public class Vehiculo {
         this.id = id;
     }
 
-    public String getMarca() {
-        return marca;
-    }
-
-    public void setMarca(String marca) {
-        this.marca = marca;
-    }
 
     public String getModelo() {
         return modelo;
@@ -144,5 +139,13 @@ public class Vehiculo {
 
     public void setCombustible(Combustible combustible) {
         this.combustible = combustible;
+    }
+
+    public Marca getMarca() {
+        return marca;
+    }
+
+    public void setMarca(Marca marca) {
+        this.marca = marca;
     }
 }

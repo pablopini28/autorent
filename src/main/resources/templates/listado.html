@@ -24,6 +24,16 @@
         </a>
     </nav>
 
+    <div class="filtros filtros-marca">
+        <a th:href="@{/vehiculos}"
+           th:classappend="${marcaActiva == null} ? 'activo'">Todas las marcas</a>
+
+        <a th:each="m : ${marcas}"
+           th:href="@{/vehiculos(marca=${m.nombre})}"
+           th:text="${m.nombre}"
+           th:classappend="${marcaActiva != null and marcaActiva.equalsIgnoreCase(m.nombre)} ? 'activo'">Toyota</a>
+    </div>
+
 
     <div style="margin-bottom: 1.5rem; display: flex; justify-content: flex-end;">
         <a th:href="@{/vehiculos/nuevo}"
@@ -53,7 +63,7 @@
             <tr th:each="v : ${vehiculos}">
                 <td th:text="${v.id}" style="color: var(--text-muted); font-weight: 600;">1</td>
                 <td>
-                    <strong th:text="${v.marca + ' ' + v.modelo}">Toyota Yaris</strong>
+                    <strong th:text="${v.marca.nombre + ' ' + v.modelo}">Toyota Yaris</strong>
                 </td>
                 <td th:text="${v.matricula}" style="font-family: monospace; font-size: 0.95rem;">1234-BBB</td>
                 <td th:text="${v.plazas}">5</td>
