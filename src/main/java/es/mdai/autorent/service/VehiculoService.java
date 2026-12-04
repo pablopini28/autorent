@@ -6,6 +6,8 @@ import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.repository.VehiculoRepository;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -86,6 +88,29 @@ public class VehiculoService {
 
     public List<Vehiculo> buscarPorMarca(String nombre) {
         return vehiculoRepository.findByMarcaNombreIgnoreCase(nombre);
+    }
+
+    public Page<Vehiculo> listarPaginado(Optional<Boolean> disponible, Pageable pageable) {
+        if (disponible.isPresent()) {
+            return vehiculoRepository.findByDisponible(disponible.get(), pageable);
+        }
+        return vehiculoRepository.findAll(pageable);
+    }
+
+    public Page<Vehiculo> buscarPorTransmision(boolean automatica, Pageable pageable) {
+        return vehiculoRepository.findByTransAutomatica(automatica, pageable);
+    }
+
+    public Page<Vehiculo> buscarMenorPrecio(Double maxPrecio, Pageable pageable) {
+        return vehiculoRepository.findByDisponibleTrueAndPrecioDiaLessThanEqual(maxPrecio, pageable);
+    }
+
+    public Page<Vehiculo> buscarEconomicos(Pageable pageable) {
+        return buscarMenorPrecio(precioEconomico, pageable);
+    }
+
+    public Page<Vehiculo> buscarPorMarca(String nombre, Pageable pageable) {
+        return vehiculoRepository.findByMarcaNombreIgnoreCase(nombre, pageable);
     }
 
 }

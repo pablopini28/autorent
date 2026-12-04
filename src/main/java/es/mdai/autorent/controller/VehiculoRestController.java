@@ -6,12 +6,18 @@ import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.service.VehiculoService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/vehiculos")
@@ -19,6 +25,8 @@ public class VehiculoRestController {
 
     private final VehiculoService vehiculoService;
 
+    private static final Set<String> CAMPOS_ORDENABLES =
+            Set.of("id", "modelo", "matricula", "precioDia", "plazas", "fechaMatriculacion");
 
     public VehiculoRestController(VehiculoService vehiculoService){
         this.vehiculoService=vehiculoService;
@@ -29,8 +37,24 @@ public class VehiculoRestController {
     // o una caja con el valor si el usuario envió ?disponible=true o ?disponible=false.
     //El offNullable crea el opcional
     @GetMapping
-    public List<VehiculoDTO> listar(@RequestParam(required = false) Boolean disponible) {
-        return aDTO(vehiculoService.listar(Optional.ofNullable(disponible)));
+    public PagedModel<VehiculoDTO> listar(
+            @RequestParam(required = false) Boolean disponible,
+            @PageableDefault(size = 5, sort = "id") Pageable pageable) {
+
+        validarOrden(pageable);
+        Page<Vehiculo> pagina = vehiculoService.listarPaginado(Optional.ofNullable(disponible), pageable);
+        Page<VehiculoDTO> paginaDTO = pagina.map(VehiculoDTO::desde);
+        return new PagedModel<>(paginaDTO);
+    }
+
+    private void validarOrden(Pageable pageable) {
+        for (Sort.Order orden : pageable.getSort()) {
+            if (!CAMPOS_ORDENABLES.contains(orden.getProperty())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "No se puede ordenar por '" + orden.getProperty()
+                                + "'. Campos permitidos: " + CAMPOS_ORDENABLES);
+            }
+        }
     }
 
     @GetMapping("/{id}")

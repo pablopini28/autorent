@@ -4,6 +4,8 @@ package es.mdai.autorent.repository;
 import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -45,6 +47,22 @@ public interface VehiculoRepository extends JpaRepository <Vehiculo, Long> {
 
     @EntityGraph(attributePaths = "marca")
     List<Vehiculo> findByMarcaNombreIgnoreCase(String nombre);
+
+    @Override
+    @EntityGraph(attributePaths = "marca")
+    Page<Vehiculo> findAll(Pageable pageable);
+
+    @EntityGraph(attributePaths = "marca")
+    Page<Vehiculo> findByDisponible(boolean disponible, Pageable pageable);
+
+    @EntityGraph(attributePaths = "marca")
+    Page<Vehiculo> findByTransAutomatica(boolean transAutomatica, Pageable pageable);
+
+    @EntityGraph(attributePaths = "marca")
+    Page<Vehiculo> findByDisponibleTrueAndPrecioDiaLessThanEqual(double precioMax, Pageable pageable);
+
+    @EntityGraph(attributePaths = "marca")
+    Page<Vehiculo> findByMarcaNombreIgnoreCase(String nombre, Pageable pageable);
 
     @Query("""
        select v from Vehiculo v

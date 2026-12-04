@@ -367,6 +367,37 @@ header p {
     color: var(--text-muted);
 }
 
+.paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.filtros-marca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1rem 0;
+}
+
+.filtros-marca a,
+.paginacion a {
+    padding: 0.6rem 1.2rem;
+    background: #fff;
+    color: #64748b;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.filtros-marca a.activo {
+    background: #2563eb;
+    color: #fff;
+}
+
 
 
 

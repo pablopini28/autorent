@@ -7,6 +7,10 @@ import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.service.MarcaService;
 import es.mdai.autorent.service.VehiculoService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -99,29 +103,36 @@ public class VehiculoWebController {
         return "redirect:/vehiculos";
     }
 
+    private static final int TAMANO_PAGINA = 4;
+
     @GetMapping("/vehiculos")
     public String listar(@RequestParam(defaultValue = "todos") String filtro,
                          @RequestParam(required = false) String marca,
+                         @RequestParam(defaultValue = "0") int page,
                          Model model) {
-        List<Vehiculo> vehiculos;
+
+        Pageable pageable = PageRequest.of(Math.max(page, 0), TAMANO_PAGINA, Sort.by("id"));
+
+        Page<Vehiculo> pagina;
         if (marca != null && !marca.isBlank()) {
-            vehiculos = vehiculoService.buscarPorMarca(marca);
+            pagina = vehiculoService.buscarPorMarca(marca, pageable);
         } else {
             if ("disponibles".equalsIgnoreCase(filtro)) {
-                vehiculos = vehiculoService.listar(Optional.of(true));
+                pagina = vehiculoService.listarPaginado(Optional.of(true), pageable);
             } else if ("alquilados".equalsIgnoreCase(filtro)) {
-                vehiculos = vehiculoService.listar(Optional.of(false));
+                pagina = vehiculoService.listarPaginado(Optional.of(false), pageable);
             } else if ("automaticos".equalsIgnoreCase(filtro)) {
-                vehiculos = vehiculoService.buscarPorTransmision(true);
+                pagina = vehiculoService.buscarPorTransmision(true, pageable);
             } else if ("economicos".equalsIgnoreCase(filtro)) {
-                vehiculos = vehiculoService.buscarEconomicos();
+                pagina = vehiculoService.buscarEconomicos(pageable);
             } else {
-                vehiculos = vehiculoService.listar(Optional.empty());
+                pagina = vehiculoService.listarPaginado(Optional.empty(), pageable);
                 filtro = "todos";
             }
         }
 
-        model.addAttribute("vehiculos", vehiculos);
+        model.addAttribute("vehiculos", pagina.getContent());
+        model.addAttribute("pagina", pagina);
         model.addAttribute("filtro", filtro);
         model.addAttribute("marcaActiva", marca);
         model.addAttribute("marcas", marcaService.listar());
