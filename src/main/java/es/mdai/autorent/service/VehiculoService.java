@@ -116,6 +116,11 @@ public class VehiculoService {
         return vehiculoRepository.findByMarcaNombreIgnoreCase(nombre, pageable);
     }
 
+    public List<Vehiculo> buscarPorPresupuestoSemanal(Combustible combustible, double presupuesto) {
+        // Mismo factor que getPrecioSemanal(): 7 días con el descuento semanal aplicado
+        double factor = 1 - Vehiculo.DESCUENTO_SEMANAL;
+        return vehiculoRepository.buscarPorPresupuestoSemanal(combustible, presupuesto, factor);
+    }
 }
 
 

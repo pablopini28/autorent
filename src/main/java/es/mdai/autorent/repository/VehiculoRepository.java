@@ -84,4 +84,18 @@ public interface VehiculoRepository extends JpaRepository <Vehiculo, Long> {
        """)
     List<Vehiculo> buscarDisponiblesPorCombustibleYPrecio(@Param("combustible") Combustible combustible,
                                                           @Param("precioMax") double precioMax);
+
+    // No se puede escribir como derivada: filtra por el precio semanal, que no es una
+    // columna sino un cálculo sobre precioDia (valor calculado de la entidad).
+    @Query("""
+       select v from Vehiculo v
+       join fetch v.marca
+       where v.disponible = true
+         and v.combustible = :combustible
+         and v.precioDia * 7 * :factor <= :presupuesto
+       order by v.precioDia asc
+       """)
+    List<Vehiculo> buscarPorPresupuestoSemanal(@Param("combustible") Combustible combustible,
+                                               @Param("presupuesto") double presupuesto,
+                                               @Param("factor") double factor);
 }

@@ -37,7 +37,7 @@ public class Vehiculo {
     @Column(nullable = false, length = 20)
     private Combustible combustible;
 
-    private static final double DESCUENTO_SEMANAL = 0.15;
+    public static final double DESCUENTO_SEMANAL = 0.15;
 
 
     public Vehiculo(){

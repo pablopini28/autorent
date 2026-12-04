@@ -120,4 +120,13 @@ public class VehiculoRestController {
         return vehiculoService.listarResumenDisponibles();
     }
 
+
+    @GetMapping("/presupuesto-semanal")
+    public List<VehiculoDTO> porPresupuestoSemanal(@RequestParam Combustible combustible,
+                                                   @RequestParam double presupuesto) {
+        if (presupuesto <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El presupuesto debe ser mayor que 0");
+        }
+        return aDTO(vehiculoService.buscarPorPresupuestoSemanal(combustible, presupuesto));
+    }
 }
