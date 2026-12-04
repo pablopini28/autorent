@@ -182,7 +182,7 @@
                 <h2>Gestión de precios</h2>
                 <p class="home-sub">Rebaja de golpe todos los vehículos de una marca. La operación es «todo o nada»: si algún vehículo quedara por debajo del precio mínimo de 25 €, no se modifica ninguno.</p>
             </div>
-            <form action="/api/marcas/1/rebaja" method="post" class="home-form-rebaja"
+            <form action="/api/vehiculos/rebaja" method="post" class="home-form-rebaja">
                   onsubmit="this.action = '/api/marcas/' + this.marca.value + '/rebaja'">
                 <select name="marca">
                     <option value="1">Toyota</option>

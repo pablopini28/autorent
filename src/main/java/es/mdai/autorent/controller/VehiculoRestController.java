@@ -5,6 +5,8 @@ import es.mdai.autorent.dto.VehiculoDTO;
 import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
+import es.mdai.autorent.service.MarcaService;
+import es.mdai.autorent.service.PrecioMinimoException;
 import es.mdai.autorent.service.VehiculoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,12 +26,14 @@ import java.util.Set;
 public class VehiculoRestController {
 
     private final VehiculoService vehiculoService;
+    private final MarcaService marcaService;
 
     private static final Set<String> CAMPOS_ORDENABLES =
             Set.of("id", "modelo", "matricula", "precioDia", "plazas", "fechaMatriculacion");
 
-    public VehiculoRestController(VehiculoService vehiculoService){
+    public VehiculoRestController(VehiculoService vehiculoService, MarcaService marcaService){
         this.vehiculoService=vehiculoService;
+        this.marcaService=marcaService;
     }
 
 
@@ -128,5 +132,21 @@ public class VehiculoRestController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El presupuesto debe ser mayor que 0");
         }
         return aDTO(vehiculoService.buscarPorPresupuestoSemanal(combustible, presupuesto));
+    }
+
+
+    /** Rebaja «todo o nada» de todos los vehículos de una marca. */
+    @PostMapping("/rebaja")
+    public int rebajar(@RequestParam("marca") Long marcaId, @RequestParam double porcentaje) {
+        if (porcentaje <= 0 || porcentaje >= 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El porcentaje debe estar entre 0 y 100 (exclusivos)");
+        }
+        marcaService.buscarPorId(marcaId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe la marca con id " + marcaId));
+        try {
+            return marcaService.rebajarVehiculos(marcaId, porcentaje);
+        } catch (PrecioMinimoException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
     }
 }
