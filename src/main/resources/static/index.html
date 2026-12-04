@@ -161,6 +161,20 @@
             </div>
 
             <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Por presupuesto semanal</h3>
+                <form action="/api/vehiculos/presupuesto-semanal" method="get">
+                    <div class="home-campos">
+                        <select name="combustible">
+                            <option>GASOLINA</option><option>DIESEL</option>
+                            <option>ELECTRICO</option><option>HIBRIDO</option>
+                        </select>
+                        <input name="presupuesto" type="number" step="0.01" placeholder="€ por semana" required>
+                    </div>
+                    <button class="btn-accion">Buscar</button>
+                </form>
+            </div>
+
+            <div class="home-card home-api">
                 <h3><span class="metodo">GET</span> Accesos directos</h3>
                 <ul class="home-lista">
                     <li><a href="/api/vehiculos/1">Vehículo por referencia</a></li>

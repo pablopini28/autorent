@@ -1,6 +1,10 @@
 package es.mdai.autorent.model;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import jakarta.persistence.*;
 
 
@@ -37,6 +41,13 @@ public class Vehiculo {
     @Column(nullable = false, length = 20)
     private Combustible combustible;
 
+    // Lado inverso: mappedBy indica que la FK la gestiona Revision.vehiculo.
+    // cascade ALL: al guardar el vehículo se guardan sus revisiones nuevas.
+    // orphanRemoval: una revisión que se quita de la lista se borra de la base de datos.
+    @OneToMany(mappedBy = "vehiculo", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("fecha desc")
+    private List<Revision> revisiones = new ArrayList<>();
+
     public static final double DESCUENTO_SEMANAL = 0.15;
 
 
@@ -64,6 +75,23 @@ public class Vehiculo {
      */
     public Double getPrecioSemanal() {
         return Math.round((this.precioDia * 7 * (1 - DESCUENTO_SEMANAL)) * 100.0) / 100.0;
+    }
+
+    /** Vista de solo lectura: para modificar la lista hay que usar addRevision/removeRevision. */
+    public List<Revision> getRevisiones() {
+        return Collections.unmodifiableList(revisiones);
+    }
+
+    /** Añade una revisión actualizando los dos lados de la relación. */
+    public void addRevision(Revision revision) {
+        revisiones.add(revision);
+        revision.setVehiculo(this);
+    }
+
+    /** Quita una revisión de los dos lados; orphanRemoval la borra al hacer commit. */
+    public void removeRevision(Revision revision) {
+        revisiones.remove(revision);
+        revision.setVehiculo(null);
     }
 
     /**
