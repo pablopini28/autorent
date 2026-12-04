@@ -64,6 +64,8 @@ public interface VehiculoRepository extends JpaRepository <Vehiculo, Long> {
     @EntityGraph(attributePaths = "marca")
     Page<Vehiculo> findByMarcaNombreIgnoreCase(String nombre, Pageable pageable);
 
+    List<Vehiculo> findByMarcaIdOrderByPrecioDiaDesc(Long marcaId);
+
     @Query("""
        select v from Vehiculo v
        join fetch v.marca m

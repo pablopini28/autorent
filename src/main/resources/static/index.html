@@ -2,36 +2,217 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>AutoRent - Inicio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoRent - Alquiler de vehículos</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
     <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body>
-<div class="contenedor">
-    <header>
-        <h1>AutoRent</h1>
-        <p>Alquiler de vehículos · MDAI · Entrega 1</p>
-    </header>
 
-    <h2>Vistas web</h2>
-    <nav class="filtros-nav">
-        <a class="filtro-btn" href="/vehiculos">Listado</a>
-        <a class="filtro-btn" href="/vehiculos?filtro=disponibles">Solo disponibles</a>
-        <a class="filtro-btn" href="/vehiculos?filtro=economicos">Económicos</a>
-        <a class="filtro-btn" href="/vehiculos/1">Ficha del vehículo 1</a>
-        <a class="filtro-btn" href="/vehiculos/9999">Ficha inexistente (404)</a>
-        <a class="filtro-btn" href="/vehiculos/nuevo">Añadir vehículo</a>
-    </nav>
-
-    <h2>API REST</h2>
-    <nav class="filtros-nav">
-        <a class="filtro-btn" href="/api/vehiculos">Todos</a>
-        <a class="filtro-btn" href="/api/vehiculos?disponible=true">Disponibles</a>
-        <a class="filtro-btn" href="/api/vehiculos/1">Detalle (id 1)</a>
-        <a class="filtro-btn" href="/api/vehiculos/9999">Inexistente (404)</a>
-        <a class="filtro-btn" href="/api/vehiculos/abc">Id inválido (400)</a>
-        <a class="filtro-btn" href="/api/vehiculos/transmision">Automáticos</a>
-        <a class="filtro-btn" href="/api/vehiculos/economico">Económicos</a>
-    </nav>
+<!-- Barra (copia a mano del fragmento: index.html es estático, no pasa por Thymeleaf) -->
+<div class="navbar">
+    <div class="navbar-inner">
+        <a href="/" class="navbar-logo"><img src="/img/logo.png" alt="AutoRent"></a>
+        <nav class="navbar-links">
+            <a href="/vehiculos">Catálogo</a>
+            <a href="#api">API</a>
+            <a href="#precios">Precios</a>
+            <a href="/vehiculos/nuevo" class="navbar-cta">+ Añadir vehículo</a>
+        </nav>
+    </div>
 </div>
+
+<div class="contenedor">
+
+    <!-- ===== Cabecera ===== -->
+    <section class="home-hero">
+        <div class="home-hero-texto">
+            <span class="home-etiqueta">Alquiler de vehículos</span>
+            <h1>Tu próximo viaje empieza aquí</h1>
+            <p>Gasolina, diésel, híbridos y eléctricos de las mejores marcas, con precio por día, descuento semanal y fianza fija.</p>
+            <div class="home-botones">
+                <a href="/vehiculos" class="home-btn home-btn-primario">Ver el catálogo</a>
+                <a href="/vehiculos?filtro=disponibles" class="home-btn home-btn-secundario">Solo disponibles</a>
+            </div>
+            <div class="home-cifras">
+                <div><strong id="num-vehiculos">–</strong><span>vehículos</span></div>
+                <div><strong id="num-marcas">–</strong><span>marcas</span></div>
+                <div><strong>4</strong><span>combustibles</span></div>
+            </div>
+        </div>
+        <div class="home-hero-logo">
+            <img src="/img/logo.png" alt="AutoRent">
+        </div>
+    </section>
+
+    <!-- ===== Flota ===== -->
+    <section class="home-seccion">
+        <h2>Explora la flota</h2>
+        <p class="home-sub">Catálogo paginado, con filtros por estado y por marca.</p>
+        <div class="home-grid">
+            <a class="home-card" href="/vehiculos">
+                <span class="home-icono">🚗</span>
+                <h3>Catálogo completo</h3>
+                <p>Todos los vehículos de la flota, página a página.</p>
+            </a>
+            <a class="home-card" href="/vehiculos?filtro=disponibles">
+                <span class="home-icono">✅</span>
+                <h3>Disponibles ahora</h3>
+                <p>Solo los vehículos que puedes alquilar hoy.</p>
+            </a>
+            <a class="home-card" href="/vehiculos?filtro=economicos">
+                <span class="home-icono">💶</span>
+                <h3>Económicos</h3>
+                <p>Las mejores tarifas por día.</p>
+            </a>
+            <a class="home-card" href="/vehiculos/nuevo">
+                <span class="home-icono">➕</span>
+                <h3>Alta de vehículo</h3>
+                <p>Añade un nuevo vehículo a la flota.</p>
+            </a>
+        </div>
+        <div class="home-marcas">
+            <span>Por marca:</span>
+            <a href="/vehiculos?marca=Toyota" class="filtro-btn">Toyota</a>
+            <a href="/vehiculos?marca=Seat" class="filtro-btn">Seat</a>
+            <a href="/vehiculos?marca=Tesla" class="filtro-btn">Tesla</a>
+            <a href="/vehiculos?marca=Ford" class="filtro-btn">Ford</a>
+        </div>
+    </section>
+
+    <!-- ===== API ===== -->
+    <section class="home-seccion" id="api">
+        <h2>API REST</h2>
+        <p class="home-sub">Los mismos datos en formato JSON, para integrarlos en otras aplicaciones.</p>
+
+        <div class="home-grid home-grid-api">
+
+            <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Listado paginado</h3>
+                <form action="/api/vehiculos" method="get">
+                    <div class="home-campos">
+                        <select name="sort">
+                            <option value="id">Orden: referencia</option>
+                            <option value="precioDia,asc">Precio ascendente</option>
+                            <option value="precioDia,desc">Precio descendente</option>
+                            <option value="modelo">Modelo (A-Z)</option>
+                        </select>
+                        <select name="size">
+                            <option value="5">5 por página</option>
+                            <option value="10">10 por página</option>
+                        </select>
+                        <select name="disponible">
+                            <option value="">Todos</option>
+                            <option value="true">Disponibles</option>
+                            <option value="false">Alquilados</option>
+                        </select>
+                    </div>
+                    <button class="btn-accion">Consultar</button>
+                </form>
+            </div>
+
+            <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Buscar por modelo</h3>
+                <form action="/api/vehiculos/buscar" method="get">
+                    <div class="home-campos">
+                        <input name="modelo" placeholder="Ej. model" required>
+                    </div>
+                    <button class="btn-accion">Buscar</button>
+                </form>
+            </div>
+
+            <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Rango de precio</h3>
+                <form action="/api/vehiculos/rango-precio" method="get">
+                    <div class="home-campos">
+                        <input name="min" type="number" step="0.01" placeholder="Mínimo €" required>
+                        <input name="max" type="number" step="0.01" placeholder="Máximo €" required>
+                    </div>
+                    <button class="btn-accion">Buscar</button>
+                </form>
+            </div>
+
+            <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Plazas y combustible</h3>
+                <form action="/api/vehiculos/plazas" method="get">
+                    <div class="home-campos">
+                        <input name="plazas" type="number" min="1" max="9" placeholder="Plazas mín." required>
+                        <select name="combustible">
+                            <option>GASOLINA</option><option>DIESEL</option>
+                            <option>ELECTRICO</option><option>HIBRIDO</option>
+                        </select>
+                    </div>
+                    <button class="btn-accion">Buscar</button>
+                </form>
+            </div>
+
+            <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Disponibles por combustible y precio</h3>
+                <form action="/api/vehiculos/disponibles" method="get">
+                    <div class="home-campos">
+                        <select name="combustible">
+                            <option>GASOLINA</option><option>DIESEL</option>
+                            <option>ELECTRICO</option><option>HIBRIDO</option>
+                        </select>
+                        <input name="precioMax" type="number" step="0.01" placeholder="Precio máx. €" required>
+                    </div>
+                    <button class="btn-accion">Buscar</button>
+                </form>
+            </div>
+
+            <div class="home-card home-api">
+                <h3><span class="metodo">GET</span> Accesos directos</h3>
+                <ul class="home-lista">
+                    <li><a href="/api/vehiculos/1">Vehículo por referencia</a></li>
+                    <li><a href="/api/vehiculos/transmision?automatico=true">Automáticos</a></li>
+                    <li><a href="/api/vehiculos/economico">Económicos</a></li>
+                    <li><a href="/api/vehiculos/resumen">Resumen de disponibles</a></li>
+                    <li><a href="/api/marcas">Marcas</a></li>
+                    <li><a href="/api/marcas/1/vehiculos">Vehículos de una marca</a></li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== Gestión de precios ===== -->
+    <section class="home-seccion" id="precios">
+        <div class="home-precios">
+            <div>
+                <h2>Gestión de precios</h2>
+                <p class="home-sub">Rebaja de golpe todos los vehículos de una marca. La operación es «todo o nada»: si algún vehículo quedara por debajo del precio mínimo de 25 €, no se modifica ninguno.</p>
+            </div>
+            <form action="/api/marcas/1/rebaja" method="post" class="home-form-rebaja"
+                  onsubmit="this.action = '/api/marcas/' + this.marca.value + '/rebaja'">
+                <select name="marca">
+                    <option value="1">Toyota</option>
+                    <option value="2">Seat</option>
+                    <option value="3">Tesla</option>
+                    <option value="4">Ford</option>
+                </select>
+                <input name="porcentaje" type="number" min="1" max="99" step="1" value="10" required>
+                <span>%</span>
+                <button class="home-btn home-btn-primario">Aplicar rebaja</button>
+            </form>
+        </div>
+    </section>
+
+</div>
+
+<footer class="pie">
+    <strong>AutoRent</strong> · Alquiler de vehículos · Proyecto MDAI, Universidad de Extremadura
+    <br><a href="/h2-console" class="pie-dev">Consola de base de datos (desarrollo)</a>
+</footer>
+
+<script>
+    // Cifras reales de la cabecera, leídas de la propia API
+    fetch('/api/vehiculos?size=1').then(r => r.json())
+        .then(d => document.getElementById('num-vehiculos').textContent = d.page.totalElements)
+        .catch(() => {});
+    fetch('/api/marcas').then(r => r.json())
+        .then(d => document.getElementById('num-marcas').textContent = d.length)
+        .catch(() => {});
+</script>
+
 </body>
 </html>

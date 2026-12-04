@@ -4,11 +4,9 @@ import es.mdai.autorent.dto.MarcaDTO;
 import es.mdai.autorent.dto.VehiculoDTO;
 import es.mdai.autorent.model.Marca;
 import es.mdai.autorent.service.MarcaService;
+import es.mdai.autorent.service.PrecioMinimoException;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -36,5 +34,24 @@ public class MarcaRestController {
         return marcaService.vehiculosDeMarca(marca.getId()).stream()
                 .map(VehiculoDTO::desde)
                 .toList();
+    }
+
+    @PostMapping("/{id}/rebaja")
+    public int rebajar(@PathVariable Long id, @RequestParam double porcentaje) {
+
+        if (porcentaje <= 0 || porcentaje >= 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El porcentaje debe estar entre 0 y 100 (exclusivos)");
+        }
+
+        marcaService.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No existe la marca con id " + id));
+
+        try {
+            return marcaService.rebajarVehiculos(id, porcentaje);
+        } catch (PrecioMinimoException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
     }
 }

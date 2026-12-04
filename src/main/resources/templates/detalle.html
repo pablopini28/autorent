@@ -2,69 +2,57 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AutoRent - Detalle del Vehículo</title>
+    <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
     <link rel="stylesheet" href="../static/css/estilos.css" th:href="@{/css/estilos.css}">
 </head>
 <body>
 
-<div class="contenedor">
-    <div class="detalle-card">
+<div th:replace="~{fragments/layout :: navbar}"></div>
 
-        <div class="detalle-header">
-            <h1>Ficha de Vehículo #<span th:text="${vehiculo.id}">1</span></h1>
+<div class="contenedor">
+    <a th:href="@{/vehiculos}" class="enlace-volver">← Volver al catálogo</a>
+
+    <article class="ficha">
+        <div class="ficha-cabecera">
+            <div class="vc-avatar ficha-avatar" th:text="${#strings.substring(vehiculo.marca.nombre, 0, 1)}">T</div>
+            <div class="ficha-titulo">
+                <div class="vc-marca" th:text="${vehiculo.marca.nombre}">Toyota</div>
+                <h1 th:text="${vehiculo.modelo}">Yaris</h1>
+            </div>
             <span class="badge"
                   th:classappend="${vehiculo.disponible} ? 'badge-disponible' : 'badge-alquilado'"
-                  th:text="${vehiculo.disponible} ? 'Disponible' : 'Alquilado'">
-                    Disponible
-                </span>
+                  th:text="${vehiculo.disponible} ? 'Disponible' : 'Alquilado'">Disponible</span>
         </div>
 
-        <div class="lista-detalles">
-            <div class="fila-detalle">
-                <span class="label">Marca y Modelo</span>
-                <span class="valor" th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">Toyota Yaris</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Matrícula</span>
-                <span class="valor" style="font-family: monospace;" th:text="${vehiculo.matricula}">1234-BBB</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Plazas</span>
-                <span class="valor" th:text="${vehiculo.plazas}">5</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Transmisión</span>
-                <span class="valor" th:text="${vehiculo.transAutomatica} ? 'Automático' : 'Manual'">Manual</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Precio por Día</span>
-                <span class="valor" th:text="${#numbers.formatDecimal(vehiculo.precioDia, 1, 2) + ' €'}">28.00 €</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Precio Semanal (con dto.)</span>
-                <span class="valor" style="color: var(--primary);" th:text="${#numbers.formatDecimal(vehiculo.precioSemanal, 1, 2) + ' €'}">166.60 €</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Fianza</span>
-                <span class="valor" th:text="${#numbers.formatDecimal(fianza, 1, 2) + ' €'}">200.00 €</span>
-            </div>
-
-            <div class="fila-detalle">
-                <span class="label">Fecha Matriculación</span>
-                <span class="valor" th:text="${vehiculo.fechaMatriculacion}">2023-01-15</span>
-            </div>
+        <div class="ficha-datos">
+            <div class="dato"><span>Matrícula</span><strong class="mono" th:text="${vehiculo.matricula}">1234-BBB</strong></div>
+            <div class="dato"><span>Plazas</span><strong th:text="${vehiculo.plazas}">5</strong></div>
+            <div class="dato"><span>Transmisión</span><strong th:text="${vehiculo.transAutomatica} ? 'Automático' : 'Manual'">Manual</strong></div>
+            <div class="dato"><span>Combustible</span><strong class="cap" th:text="${vehiculo.combustible}">GASOLINA</strong></div>
+            <div class="dato"><span>Matriculación</span><strong th:text="${vehiculo.fechaMatriculacion}">2023-01-15</strong></div>
+            <div class="dato"><span>Referencia</span><strong th:text="'#' + ${vehiculo.id}">#1</strong></div>
         </div>
 
-        <!-- Botón de retorno -->
-        <a href="listado.html" th:href="@{/vehiculos}" class="btn-volver">← Volver al catálogo</a>
-    </div>
+        <div class="ficha-precios">
+            <div class="precio-caja">
+                <span>Precio por día</span>
+                <strong th:text="${#numbers.formatDecimal(vehiculo.precioDia, 1, 2) + ' €'}">28.00 €</strong>
+            </div>
+            <div class="precio-caja destacado">
+                <span>Precio semanal (con dto.)</span>
+                <strong th:text="${#numbers.formatDecimal(vehiculo.precioSemanal, 1, 2) + ' €'}">166.60 €</strong>
+            </div>
+            <div class="precio-caja">
+                <span>Fianza</span>
+                <strong th:text="${#numbers.formatDecimal(fianza, 1, 2) + ' €'}">200.00 €</strong>
+            </div>
+        </div>
+    </article>
 </div>
+
+<div th:replace="~{fragments/layout :: pie}"></div>
 
 </body>
 </html>

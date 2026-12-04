@@ -2,108 +2,102 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>AutoRent - Gestión de Flota</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoRent - Catálogo</title>
+    <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
     <link rel="stylesheet" href="../static/css/estilos.css" th:href="@{/css/estilos.css}">
 </head>
 <body>
 
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
 <div class="contenedor">
+
     <header>
         <h1 th:text="${empresaNombre}">AutoRent España S.L.</h1>
-        <p>Panel de control y catálogo de vehículos disponibles</p>
+        <p>Catálogo de vehículos de la flota</p>
+        <span class="hero-stat" th:text="${pagina.totalElements} + ' vehículos en este listado'">8 vehículos</span>
     </header>
 
-    <!-- Filtros redondeados estilo pills -->
-    <nav class="filtros-nav">
-        <a th:each="f : ${ {'todos', 'disponibles', 'alquilados', 'automaticos', 'economicos'} }"
-           th:href="@{/vehiculos(filtro=${f})}"
-           th:text="${#strings.capitalize(f)}"
-           th:classappend="${filtroActivo == f} ? 'activo' : ''"
-           class="filtro-btn">
-            Todos
-        </a>
-    </nav>
+    <div th:if="${mensaje}" class="alerta alerta-ok" th:text="${mensaje}"></div>
 
-    <div class="filtros filtros-marca">
-        <a th:href="@{/vehiculos}"
-           th:classappend="${marcaActiva == null} ? 'activo'">Todas las marcas</a>
-
-        <a th:each="m : ${marcas}"
-           th:href="@{/vehiculos(marca=${m.nombre})}"
-           th:text="${m.nombre}"
-           th:classappend="${marcaActiva != null and marcaActiva.equalsIgnoreCase(m.nombre)} ? 'activo'">Toyota</a>
+    <!-- Filtro por estado -->
+    <div class="toolbar">
+        <p class="toolbar-etiqueta">Estado</p>
+        <nav class="filtros-nav">
+            <a th:each="f : ${ {'todos', 'disponibles', 'alquilados', 'automaticos', 'economicos'} }"
+               th:href="${marcaActiva != null} ? @{/vehiculos(filtro=${f}, marca=${marcaActiva})} : @{/vehiculos(filtro=${f})}"
+               th:text="${#strings.capitalize(f)}"
+               th:classappend="${filtro == f} ? 'activo' : ''"
+               class="filtro-btn">Todos</a>
+        </nav>
     </div>
 
-
-    <div style="margin-bottom: 1.5rem; display: flex; justify-content: flex-end;">
-        <a th:href="@{/vehiculos/nuevo}"
-           class="filtro-btn activo"
-           style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; font-weight: 600;">
-            ➕ Añadir Vehículo
-        </a>
+    <!-- Filtro por marca -->
+    <div class="toolbar">
+        <p class="toolbar-etiqueta">Marca</p>
+        <nav class="filtros-marca">
+            <a th:href="@{/vehiculos(filtro=${filtro})}"
+               th:classappend="${marcaActiva == null} ? 'activo' : ''"
+               class="filtro-btn">Todas</a>
+            <a th:each="m : ${marcas}"
+               th:href="@{/vehiculos(filtro=${filtro}, marca=${m.nombre})}"
+               th:text="${m.nombre}"
+               th:classappend="${marcaActiva != null and #strings.equalsIgnoreCase(marcaActiva, m.nombre)} ? 'activo' : ''"
+               class="filtro-btn">Toyota</a>
+        </nav>
     </div>
 
-    <!-- Tabla en tarjeta con bordes suaves -->
-    <div th:if="${mensaje}" style="background:#dcfce7; color:#15803d; padding:1rem; border-radius:8px; margin-bottom:1rem;" th:text="${mensaje}"></div>
-    <div class="tabla-card">
-        <table class="tabla-vehiculos">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Vehículo</th>
-                <th>Matrícula</th>
-                <th>Plazas</th>
-                <th>Transmisión</th>
-                <th>Precio/Día</th>
-                <th>Estado</th>
-                <th>Acción</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="v : ${vehiculos}">
-                <td th:text="${v.id}" style="color: var(--text-muted); font-weight: 600;">1</td>
-                <td>
-                    <strong th:text="${v.marca.nombre + ' ' + v.modelo}">Toyota Yaris</strong>
-                </td>
-                <td th:text="${v.matricula}" style="font-family: monospace; font-size: 0.95rem;">1234-BBB</td>
-                <td th:text="${v.plazas}">5</td>
-                <td th:text="${v.transAutomatica} ? 'Automático' : 'Manual'">Manual</td>
-                <td>
-                    <strong th:text="${#numbers.formatDecimal(v.precioDia, 1, 2) + ' €'}">28.00 €</strong>
-                </td>
-                <td>
-                            <span class="badge"
-                                  th:classappend="${v.disponible} ? 'badge-disponible' : 'badge-alquilado'"
-                                  th:text="${v.disponible} ? 'Disponible' : 'Alquilado'">
-                                Disponible
-                            </span>
-                </td>
-                <td>
-                    <a class="btn-detalle" th:href="@{/vehiculos/{id}(id=${v.id})}">Ver ficha →</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+    <!-- Estado vacío -->
+    <div th:if="${#lists.isEmpty(vehiculos)}" class="vacio">
+        <strong>No hay vehículos con estos filtros</strong>
+        Prueba con otra marca u otro estado.
     </div>
+
+    <!-- Tarjetas -->
+    <div class="grid-vehiculos" th:unless="${#lists.isEmpty(vehiculos)}">
+        <article class="vehiculo-card" th:each="v : ${vehiculos}">
+            <div class="vc-top">
+                <div class="vc-avatar" th:text="${#strings.substring(v.marca.nombre, 0, 1)}">T</div>
+                <div>
+                    <div class="vc-marca" th:text="${v.marca.nombre}">Toyota</div>
+                    <h3 class="vc-modelo" th:text="${v.modelo}">Yaris</h3>
+                </div>
+            </div>
+
+            <div class="vc-body">
+                <span class="vc-matricula" th:text="${v.matricula}">1234-BBB</span>
+                <div class="vc-chips">
+                    <span class="chip" th:text="${v.plazas} + ' plazas'">5 plazas</span>
+                    <span class="chip" th:text="${v.transAutomatica} ? 'Automático' : 'Manual'">Manual</span>
+                    <span class="chip chip-comb" th:if="${v.combustible != null}" th:text="${v.combustible}">GASOLINA</span>
+                    <span class="badge"
+                          th:classappend="${v.disponible} ? 'badge-disponible' : 'badge-alquilado'"
+                          th:text="${v.disponible} ? 'Disponible' : 'Alquilado'">Disponible</span>
+                </div>
+            </div>
+
+            <div class="vc-foot">
+                <div class="vc-precio">
+                    <strong th:text="${#numbers.formatDecimal(v.precioDia, 1, 2)} + ' €'">35,00 €</strong>
+                    <small>/ día</small>
+                </div>
+                <a class="btn-detalle" th:href="@{/vehiculos/{id}(id=${v.id})}">Ver ficha →</a>
+            </div>
+        </article>
+    </div>
+
+    <!-- Paginador -->
     <nav class="paginacion" th:if="${pagina.totalPages > 1}">
-
         <a th:if="${pagina.hasPrevious()}"
-           th:href="${marcaActiva != null} ?
-                @{/vehiculos(marca=${marcaActiva}, page=${pagina.number - 1})} :
-                @{/vehiculos(filtro=${filtro}, page=${pagina.number - 1})}">« Anterior</a>
-
+           th:href="${marcaActiva != null} ? @{/vehiculos(filtro=${filtro}, marca=${marcaActiva}, page=${pagina.number - 1})} : @{/vehiculos(filtro=${filtro}, page=${pagina.number - 1})}">← Anterior</a>
         <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 3</span>
-
         <a th:if="${pagina.hasNext()}"
-           th:href="${marcaActiva != null} ?
-                @{/vehiculos(marca=${marcaActiva}, page=${pagina.number + 1})} :
-                @{/vehiculos(filtro=${filtro}, page=${pagina.number + 1})}">Siguiente »</a>
+           th:href="${marcaActiva != null} ? @{/vehiculos(filtro=${filtro}, marca=${marcaActiva}, page=${pagina.number + 1})} : @{/vehiculos(filtro=${filtro}, page=${pagina.number + 1})}">Siguiente →</a>
     </nav>
-
-    <div class="mensaje-vacio" th:if="${#lists.isEmpty(vehiculos)}">
-        No hay vehículos que cumplan este filtro.
-    </div>
 </div>
+
+<div th:replace="~{fragments/layout :: pie}"></div>
 
 </body>
 </html>
