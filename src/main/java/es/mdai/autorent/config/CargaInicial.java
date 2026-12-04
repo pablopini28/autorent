@@ -2,6 +2,7 @@ package es.mdai.autorent.config;
 
 import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Marca;
+import es.mdai.autorent.model.Revision;
 import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.repository.MarcaRepository;
 import es.mdai.autorent.repository.VehiculoRepository;
@@ -53,6 +54,26 @@ public class CargaInicial implements CommandLineRunner {
                 new Vehiculo(ford,   "Mustang", "7890HJK", 140.0, 4, false, true,  LocalDate.of(2021, 11, 8), Combustible.GASOLINA),
                 new Vehiculo(toyota, "Corolla", "8901JKL", 55.0,  5, true,  true,  LocalDate.of(2022, 7, 25), Combustible.HIBRIDO)
         );
+        // Referencias a los vehículos de la lista, en el orden en que se crearon arriba
+        Vehiculo yaris = iniciales.get(0);
+        Vehiculo ibiza  = iniciales.get(1);
+        Vehiculo leon   = iniciales.get(2);
+        Vehiculo model3 = iniciales.get(3);
+        Vehiculo focus  = iniciales.get(5);
+        // Historial de mantenimiento (se guarda en cascada con cada vehículo)
+        yaris.addRevision(new Revision(LocalDate.of(2024, 3, 10), "Cambio de aceite y filtros", 120.0, 45000));
+        yaris.addRevision(new Revision(LocalDate.of(2025, 2, 18), "Revisión oficial ITV", 55.0, 61200));
+
+        ibiza.addRevision(new Revision(LocalDate.of(2024, 9, 5), "Pastillas de freno delanteras", 180.0, 72000));
+        ibiza.addRevision(new Revision(LocalDate.of(2025, 6, 20), "Cambio de neumáticos", 340.0, null));
+
+        leon.addRevision(new Revision(LocalDate.of(2025, 1, 14), "Cambio de embrague", 650.0, 88000));
+
+        model3.addRevision(new Revision(LocalDate.of(2025, 4, 2), "Revisión de batería y software", 0.0, 30500));
+
+        focus.addRevision(new Revision(LocalDate.of(2023, 11, 8), "Cambio de correa de distribución", 520.0, 120000));
+        focus.addRevision(new Revision(LocalDate.of(2024, 10, 22), "Cambio de aceite", 95.0, 134000));
+        focus.addRevision(new Revision(LocalDate.of(2025, 9, 30), "Sustitución de batería", 140.0, null));
         vehiculoRepository.saveAll(iniciales);
 
         log.info("Carga inicial completada: {} marcas y {} vehículos", 4, iniciales.size());

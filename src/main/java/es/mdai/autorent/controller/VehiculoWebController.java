@@ -38,14 +38,13 @@ public class VehiculoWebController {
     }
 
 
-    //6.4
     @GetMapping("/vehiculos/{id}")
-    public String detalle(@PathVariable Long id, Model model){
-        Vehiculo v=vehiculoService.buscarPorId(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehículo no encontrado con id: " + id));
-
+    public String detalle(@PathVariable Long id, Model model) {
+        Vehiculo v = vehiculoService.buscarConRevisiones(id)                      // ← 1. cambia buscarPorId por buscarConRevisiones
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "..."));
+        model.addAttribute(v);
         model.addAttribute("fianza", fianza);
-        model.addAttribute("vehiculo", v);
+        model.addAttribute("resumen", vehiculoService.resumenMantenimiento(id));  // ← 2. añade esta línea
         return "detalle";
     }
 

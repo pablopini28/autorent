@@ -1,8 +1,10 @@
 package es.mdai.autorent.service;
 
+import es.mdai.autorent.dto.ResumenMantenimiento;
 import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
 import es.mdai.autorent.model.Vehiculo;
+import es.mdai.autorent.repository.RevisionRepository;
 import es.mdai.autorent.repository.VehiculoRepository;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,12 +25,14 @@ public class VehiculoService {
     private static final Logger log = LoggerFactory.getLogger(VehiculoService.class);
     private final VehiculoRepository vehiculoRepository;
     private final double precioEconomico;
+    private final RevisionRepository revisionRepository;
 
 
-    public VehiculoService(VehiculoRepository vehiculoRepository,
+    public VehiculoService(VehiculoRepository vehiculoRepository, RevisionRepository revisionRepository,
                            @Value("${autorent.precio-economico:50}") double precioEconomico) {
         this.vehiculoRepository = vehiculoRepository;
         this.precioEconomico = precioEconomico;
+        this.revisionRepository=revisionRepository;
         log.info("VehiculoService iniciado con límite económico de {}€", precioEconomico);
     }
 
@@ -120,6 +124,16 @@ public class VehiculoService {
         // Mismo factor que getPrecioSemanal(): 7 días con el descuento semanal aplicado
         double factor = 1 - Vehiculo.DESCUENTO_SEMANAL;
         return vehiculoRepository.buscarPorPresupuestoSemanal(combustible, presupuesto, factor);
+    }
+
+    /** Vehículo con su marca y sus revisiones cargadas (una sola consulta). */
+    public Optional<Vehiculo> buscarConRevisiones(Long id) {
+        return vehiculoRepository.buscarConRevisiones(id);
+    }
+
+    /** Número de revisiones y coste total de mantenimiento, calculados con JPQL. */
+    public ResumenMantenimiento resumenMantenimiento(Long id) {
+        return revisionRepository.resumenDeVehiculo(id);
     }
 }
 

@@ -98,4 +98,15 @@ public interface VehiculoRepository extends JpaRepository <Vehiculo, Long> {
     List<Vehiculo> buscarPorPresupuestoSemanal(@Param("combustible") Combustible combustible,
                                                @Param("presupuesto") double presupuesto,
                                                @Param("factor") double factor);
+
+
+    // Ficha completa en una sola consulta: vehículo + marca + revisiones.
+    // left join: un vehículo sin revisiones también debe aparecer.
+    @Query("""
+       select v from Vehiculo v
+       join fetch v.marca
+       left join fetch v.revisiones
+       where v.id = :id
+       """)
+    Optional<Vehiculo> buscarConRevisiones(@Param("id") Long id);
 }
