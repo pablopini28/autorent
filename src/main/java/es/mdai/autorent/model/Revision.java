@@ -33,7 +33,6 @@ public class Revision {
     private Vehiculo vehiculo;
 
     protected Revision() {
-        // Constructor vacío que exige JPA
     }
 
     public Revision(LocalDate fecha, String descripcion, double coste, Integer kilometros) {

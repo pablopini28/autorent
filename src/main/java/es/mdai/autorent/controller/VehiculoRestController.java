@@ -1,9 +1,11 @@
 package es.mdai.autorent.controller;
 
 
+import es.mdai.autorent.dto.RevisionDTO;
 import es.mdai.autorent.dto.VehiculoDTO;
 import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
+import es.mdai.autorent.model.Revision;
 import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.service.MarcaService;
 import es.mdai.autorent.service.PrecioMinimoException;
@@ -13,10 +15,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -147,6 +151,38 @@ public class VehiculoRestController {
             return marcaService.rebajarVehiculos(marcaId, porcentaje);
         } catch (PrecioMinimoException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
+    }
+
+    @GetMapping("/{id}/revisiones")
+    public List<RevisionDTO> revisiones(@PathVariable Long id) {
+        Vehiculo v = vehiculoService.buscarConRevisiones(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el vehículo con id " + id));
+        return v.getRevisiones().stream().map(RevisionDTO::desde).toList();
+    }
+
+    @PostMapping("/{id}/revisiones")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RevisionDTO anadirRevision(@PathVariable Long id,
+                                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+                                      @RequestParam String descripcion,
+                                      @RequestParam double coste,
+                                      @RequestParam(required = false) Integer kilometros) {
+        if (descripcion.isBlank() || coste < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La descripción es obligatoria y el coste no puede ser negativo");
+        }
+        vehiculoService.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el vehículo con id " + id));
+        Revision nueva = vehiculoService.anadirRevision(id, new Revision(fecha, descripcion, coste, kilometros));
+        return RevisionDTO.desde(nueva);
+    }
+
+    @DeleteMapping("/{id}/revisiones/{revisionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void quitarRevision(@PathVariable Long id, @PathVariable Long revisionId) {
+        if (!vehiculoService.quitarRevision(id, revisionId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "El vehículo " + id + " no tiene ninguna revisión con id " + revisionId);
         }
     }
 }

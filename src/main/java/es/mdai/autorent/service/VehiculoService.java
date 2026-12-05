@@ -3,6 +3,7 @@ package es.mdai.autorent.service;
 import es.mdai.autorent.dto.ResumenMantenimiento;
 import es.mdai.autorent.dto.VehiculoResumen;
 import es.mdai.autorent.model.Combustible;
+import es.mdai.autorent.model.Revision;
 import es.mdai.autorent.model.Vehiculo;
 import es.mdai.autorent.repository.RevisionRepository;
 import es.mdai.autorent.repository.VehiculoRepository;
@@ -134,6 +135,29 @@ public class VehiculoService {
     /** Número de revisiones y coste total de mantenimiento, calculados con JPQL. */
     public ResumenMantenimiento resumenMantenimiento(Long id) {
         return revisionRepository.resumenDeVehiculo(id);
+    }
+
+    /** Añade una revisión a un vehículo. Se guarda en cascada, sin llamar a save() sobre ella. */
+    @Transactional
+    public Revision anadirRevision(Long vehiculoId, Revision revision) {
+        Vehiculo vehiculo = vehiculoRepository.findById(vehiculoId).orElseThrow();
+        vehiculo.addRevision(revision);
+        // flush: fuerza el insert ya, para que la revisión tenga id y el controlador pueda devolverlo
+        vehiculoRepository.flush();
+        return revision;
+    }
+
+    /**
+     * Quita una revisión de su vehículo. No se llama a delete(): al sacarla de la lista
+     * queda huérfana y orphanRemoval la borra de la base de datos al hacer commit.
+     * Devuelve false si no existe o pertenece a otro vehículo.
+     */
+    @Transactional
+    public boolean quitarRevision(Long vehiculoId, Long revisionId) {
+        Optional<Revision> encontrada = revisionRepository.findById(revisionId)
+                .filter(r -> r.getVehiculo().getId().equals(vehiculoId));
+        encontrada.ifPresent(r -> r.getVehiculo().removeRevision(r));
+        return encontrada.isPresent();
     }
 }
 
