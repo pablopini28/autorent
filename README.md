@@ -15,7 +15,7 @@ AutoRent gestiona la flota de una empresa de alquiler de vehículos. Permite con
 - **Relaciones**: muchos vehículos → una marca (la clave ajena `marca_id` está en la tabla `vehiculos`). Un vehículo → muchas revisiones, bidireccional (la clave ajena `vehiculo_id` está en la tabla `revisiones`).
 
 ## Vídeo de presentación
-<!-- PEGAR: enlace al vídeo (que se abra en una ventana privada) -->
+https://youtu.be/zvftyod4OqE
 
 ## Cómo arrancar
 Requisitos: JDK 21.
