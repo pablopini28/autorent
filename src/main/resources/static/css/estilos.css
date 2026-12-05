@@ -667,3 +667,21 @@ a.home-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
     .home-precios { grid-template-columns: 1fr; }
     .home-form-rebaja { flex-wrap: wrap; }
 }
+
+/* ---------- Revisiones en la ficha ---------- */
+.ficha-revisiones { padding: 1.5rem 1.8rem 1.8rem; border-top: 1px solid var(--border); }
+.revisiones-cabecera { display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem; }
+.revisiones-cabecera h2 { margin: 0; font-size: 1.15rem; }
+.revisiones-resumen { display: flex; gap: 0.5rem; }
+.chip-total { background: var(--primary-soft); color: var(--primary); }
+.revisiones-vacio { color: var(--text-muted); margin: 0; padding: 1rem; text-align: center;
+    border: 2px dashed var(--border); border-radius: 10px; }
+.tabla-revisiones { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tabla-revisiones th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
+.tabla-revisiones td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--border); }
+.tabla-revisiones tr:last-child td { border-bottom: none; }
+.tabla-revisiones .num { text-align: right; font-weight: 700; white-space: nowrap; }
+.ficha-datos { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 640px) { .ficha-datos { grid-template-columns: repeat(2, 1fr); } }

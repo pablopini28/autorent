@@ -49,6 +49,39 @@
                 <strong th:text="${#numbers.formatDecimal(fianza, 1, 2) + ' €'}">200.00 €</strong>
             </div>
         </div>
+        <section class="ficha-revisiones">
+            <div class="revisiones-cabecera">
+                <h2>Historial de mantenimiento</h2>
+                <div class="revisiones-resumen">
+                    <span class="chip" th:text="${resumen.numRevisiones} + ' revisiones'">3 revisiones</span>
+                    <span class="chip chip-total"
+                          th:text="'Total: ' + ${#numbers.formatDecimal(resumen.costeTotal, 1, 2)} + ' €'">Total: 755,00 €</span>
+                </div>
+            </div>
+
+            <p class="revisiones-vacio" th:if="${#lists.isEmpty(vehiculo.revisiones)}">
+                Este vehículo todavía no tiene revisiones registradas.
+            </p>
+
+            <table class="tabla-revisiones" th:unless="${#lists.isEmpty(vehiculo.revisiones)}">
+                <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Descripción</th>
+                    <th>Kilómetros</th>
+                    <th class="num">Coste</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${vehiculo.revisiones}">
+                    <td th:text="${r.fecha}">2025-09-30</td>
+                    <td th:text="${r.descripcion}">Sustitución de batería</td>
+                    <td th:text="${r.kilometros != null} ? ${#numbers.formatInteger(r.kilometros, 1, 'POINT')} + ' km' : '—'">134.000 km</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(r.coste, 1, 2)} + ' €'">140,00 €</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
     </article>
 </div>
 
